@@ -197,7 +197,7 @@ tr-power-forecast/
 
 ### Faz 0 — Kurulum
 - [x] Repo ve klasör yapısı, `.gitignore`, `.env.example`
-- [ ] EPİAŞ hesabı ve API'ye bağlantı testi
+- [x] EPİAŞ hesabı ve API'ye bağlantı testi
 - [x] Python sanal ortamı ve `requirements.txt`
 
 ### Faz 1 — Veri ve keşif (notebook)
