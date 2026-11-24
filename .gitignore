@@ -1,0 +1,36 @@
+# --- Secrets ---
+.env
+*.env
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Trained model files (versioned outside git)
+ml-service/models/*
+!ml-service/models/.gitkeep
+
+# Raw / processed data (re-downloadable from APIs)
+ml-service/data/
+
+# --- .NET ---
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# --- Node / React ---
+node_modules/
+dist/
+
+# --- Editor / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
