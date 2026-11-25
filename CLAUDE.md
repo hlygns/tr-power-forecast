@@ -12,9 +12,10 @@ Türkiye'nin **ertesi günkü saatlik elektrik tüketimini** (24 saat, MWh) tahm
 - Python tarafı geçmiş tüketim, hava durumu ve tatil verisiyle bir tahmin modeli eğitir ve servis eder.
 - .NET tarafı her gün otomatik olarak yeni veriyi çeker, tahmin ister, sonuçları veritabanına kaydeder.
 - Ertesi gün gerçekleşen tüketim gelince tahminle karşılaştırılır ve modelin başarısı ölçülür.
-- React dashboard'da yarının tahmini, geçmiş tahmin ve gerçek değer karşılaştırması ve analizler gösterilir.
+- Veri PostgreSQL'de tutulur, keşif analizleri SQL ile yapılır.
+- Power BI dashboard'unda yarının tahmini, tahmin ve gerçek değer karşılaştırması ve SQL analizleri gösterilir.
 
-**Amaç:** Portföy projesi. Hem veri/ML becerisini (zaman serisi tahmini) hem de backend becerisini (.NET, mikroservis, zamanlanmış işler) aynı projede göstermek.
+**Amaç:** Portföy projesi. Hem ML/backend hem de **veri analisti** pozisyonları için. SQL analizleri ve Power BI dashboard'u en az model kadar önemli.
 
 ---
 
@@ -25,8 +26,9 @@ Türkiye'nin **ertesi günkü saatlik elektrik tüketimini** (24 saat, MWh) tahm
 | ML servisi | Python 3.13, pandas, scikit-learn, LightGBM, FastAPI, Jupyter |
 | Backend | ASP.NET Core Web API (.NET 10 LTS), Clean Architecture, EF Core |
 | Zamanlanmış işler | Hangfire |
-| Veritabanı | PostgreSQL (Docker içinde) |
-| Frontend | React + Vite + TypeScript, Recharts |
+| Veritabanı | PostgreSQL (Docker içinde), Python'dan psycopg + SQLAlchemy ile |
+| Analiz | SQL (`sql/` klasörü), Jupyter notebook'larda pandas ile çalıştırılır |
+| Dashboard | Power BI Desktop (PostgreSQL'e bağlı, Import modu) |
 | Altyapı | Docker Compose, GitHub Actions (CI) |
 | Test | xUnit (+ Moq) .NET için, pytest Python için |
 
@@ -48,11 +50,10 @@ Türkiye'nin **ertesi günkü saatlik elektrik tüketimini** (24 saat, MWh) tahm
 ## 4. Mimari
 
 ```
-          ┌──────────────┐
-          │ React (web/) │
-          └──────┬───────┘
-                 │ HTTP
-          ┌──────▼──────────────┐         ┌───────────────────┐
+          ┌──────────────────────┐
+          │ Power BI (powerbi/)  │──── doğrudan PostgreSQL'e bağlanır
+          └──────────────────────┘
+          ┌─────────────────────┐         ┌───────────────────┐
           │ ASP.NET Core API    │  HTTP   │ FastAPI           │
           │ (api/)              ├────────►│ (ml-service/)     │
           │ + Hangfire job'ları │         │ /predict          │
@@ -84,11 +85,16 @@ tr-power-forecast/
 ├── .env.example
 ├── .github/workflows/ci.yml
 │
+├── sql/                   # tablo oluşturma ve keşif analizi sorguları (her biri açıklamalı)
+├── findings.md            # analiz bulguları (rakamlarla, README'de kullanılacak)
+├── powerbi/               # .pbix dosyası, ekran görüntüleri
+│
 ├── ml-service/
-│   ├── notebooks/
-│   │   ├── 01_veri_kesfi.ipynb
-│   │   ├── 02_baseline.ipynb
-│   │   └── 03_lightgbm.ipynb
+│   ├── notebooks/         # çalıştırılmış halde (çıktılarıyla) commit edilir
+│   │   ├── 01_veri_toplama.ipynb
+│   │   ├── 02_kesif_analizi.ipynb
+│   │   ├── 03_baseline.ipynb
+│   │   └── 04_lightgbm.ipynb
 │   ├── src/
 │   │   ├── data/          # EPİAŞ, Open-Meteo veri çekme
 │   │   ├── features/      # feature engineering
@@ -111,10 +117,6 @@ tr-power-forecast/
 │   ├── tests/
 │   │   └── PowerForecast.UnitTests/
 │   └── Dockerfile
-│
-└── web/
-    ├── src/
-    └── Dockerfile
 ```
 
 ---
@@ -158,6 +160,8 @@ tr-power-forecast/
 ## 7. Backend (.NET) Kısmı
 
 ### 7.1 Veritabanı tabloları
+> Tablolar Faz 1'de `sql/01_create_tables.sql` ile **snake_case** isimlerle oluşturulur (`hourly_consumption`, `hourly_weather`, `holidays`, `cities`). SQL yazmayı kolaylaştırdığı için bu tercih edildi. EF Core bu tablolara eşlenir. Aşağıdaki isimler kavramsal.
+
 - `HourlyConsumption` — Timestamp (UTC), ConsumptionMwh
 - `HourlyWeather` — Timestamp, City, TemperatureC, IsForecast
 - `Forecast` — TargetTimestamp, PredictedMwh, LowerMwh?, UpperMwh?, ModelVersion, CreatedAt
@@ -181,7 +185,7 @@ tr-power-forecast/
 
 ---
 
-## 8. Dashboard (React)
+## 8. Dashboard (Power BI)
 
 1. **Yarının tahmini:** 24 saatlik çizgi grafik, varsa güven aralığı bandıyla
 2. **Tahmin ve gerçek:** son 7 veya 30 gün, iki çizgi üst üste
@@ -190,6 +194,8 @@ tr-power-forecast/
    - Sıcaklık ve tüketim ilişkisi (scatter grafik)
    - Bayram ve normal gün tüketim karşılaştırması
    - Haftanın günlerine ve saatlere göre tüketim ısı haritası
+
+**Not:** Power BI kişisel hesapla herkese açık yayınlanamıyor. `.pbix` dosyası **Import modunda** kaydedilir (veri dosyanın içinde olur, başkası açınca da görünür). Ekran görüntüleri ve kısa bir GIF repoya eklenir.
 
 ---
 
@@ -200,11 +206,13 @@ tr-power-forecast/
 - [x] EPİAŞ hesabı ve API'ye bağlantı testi
 - [x] Python sanal ortamı ve `requirements.txt`
 
-### Faz 1 — Veri ve keşif (notebook)
-- [ ] EPİAŞ'tan 3–4 yıllık saatlik tüketimi çek ve CSV/Parquet olarak kaydet
-- [ ] Open-Meteo'dan aynı dönemin şehir sıcaklıklarını çek
-- [ ] Eksik ve aykırı değer kontrolü
-- [ ] Grafikler: günlük ve haftalık desen, mevsimsellik, bayram etkisi, sıcaklık ilişkisi
+### Faz 1 — Veri ve SQL analizleri
+- [x] PostgreSQL'i Docker Compose ile ayağa kaldır, tabloları oluştur (`sql/`)
+- [x] EPİAŞ'tan 2022'den bugüne saatlik tüketimi çek, PostgreSQL'e yükle
+- [x] Open-Meteo'dan aynı dönemin şehir sıcaklıklarını çek, PostgreSQL'e yükle
+- [x] Tatil takvimi tablosu (resmî tatiller, bayramlar, arife günleri)
+- [x] SQL keşif analizleri (`02_kesif_analizi.ipynb` + `sql/`): eksik ve aykırı değerler, günlük ve haftalık desen, mevsimsellik, bayram etkisi, sıcaklık ilişkisi
+- [x] Her bulguyu rakamla, tek cümleyle `findings.md` dosyasına yaz
 
 ### Faz 2 — Model (notebook → script)
 - [ ] Naive ve seasonal naive baseline, metrikler
@@ -225,9 +233,10 @@ tr-power-forecast/
 - [ ] Geçmiş verinin veritabanına ilk yüklemesi (seed / backfill)
 - [ ] API endpoint'leri ve xUnit testleri
 
-### Faz 5 — Dashboard
-- [ ] React + Vite + TypeScript kurulumu
-- [ ] Bölüm 8'deki 4 ekran
+### Faz 5 — Power BI dashboard
+- [ ] Power BI Desktop'ı PostgreSQL'e bağla (Import modu)
+- [ ] Bölüm 8'deki 4 sayfa
+- [ ] `.pbix`, ekran görüntüleri ve GIF'i `powerbi/` klasörüne koy
 
 ### Faz 6 — Vitrin
 - [ ] `docker compose up` ile tüm sistemin tek komutla çalışması
@@ -257,6 +266,10 @@ tr-power-forecast/
 - Bir madde bitince bu dosyadaki checkbox'ı `[x]` yap.
 - Gizli bilgileri (şifre, token) asla koda yazma, `.env` kullan.
 - `git push` yapma; commit/push komutlarını yaz, Hülya kendisi çalıştırır.
+- Her fazı bitirip test etmeden bir sonrakine geçme. Yeni faza geçmeden Hülya'ya sor.
+- Sadece ücretsiz araç ve servisler kullan.
+- Notebook'ları yazdıktan sonra çalıştır ve çıktılarıyla kaydet; Hülya VS Code'da çıktılara bakarak inceliyor.
+- README'de en üstte bulgular ve dashboard görselleri, sonra teknik kısım olacak.
 
 ---
 
