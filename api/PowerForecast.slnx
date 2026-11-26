@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PowerForecast.Application/PowerForecast.Application.csproj" />
+    <Project Path="src/PowerForecast.Domain/PowerForecast.Domain.csproj" />
+    <Project Path="src/PowerForecast.Infrastructure/PowerForecast.Infrastructure.csproj" />
+    <Project Path="src/PowerForecast.WebApi/PowerForecast.WebApi.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PowerForecast.UnitTests/PowerForecast.UnitTests.csproj" />
+  </Folder>
+</Solution>

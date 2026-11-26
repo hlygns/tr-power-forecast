@@ -85,9 +85,10 @@ tr-power-forecast/
 ├── .env.example
 ├── .github/workflows/ci.yml
 │
-├── sql/                   # tablo oluşturma ve keşif analizi sorguları (her biri açıklamalı)
+├── sql/                   # 01 tablolar · 02 view'lar · 03–07 keşif analizleri · 08 Power BI view'ları
 ├── findings.md            # analiz bulguları (rakamlarla, README'de kullanılacak)
-├── powerbi/               # .pbix dosyası, ekran görüntüleri
+├── powerbi/               # kurulum rehberi, .pbix dosyası, ekran görüntüleri
+├── docs/images/           # README görselleri (notebook grafikleri)
 │
 ├── ml-service/
 │   ├── notebooks/         # çalıştırılmış halde (çıktılarıyla) commit edilir
@@ -232,22 +233,23 @@ tr-power-forecast/
 - [x] Dockerfile
 
 ### Faz 4 — .NET backend
-- [ ] Clean Architecture iskeleti, EF Core ve PostgreSQL, migration'lar
-- [ ] EPİAŞ, Open-Meteo ve ML servisi client'ları (interface + implementasyon)
-- [ ] Hangfire günlük job'ı (bölüm 4'teki akış)
-- [ ] Geçmiş verinin veritabanına ilk yüklemesi (seed / backfill)
-- [ ] API endpoint'leri ve xUnit testleri
+- [x] Clean Architecture iskeleti, EF Core ve PostgreSQL, migration'lar (Faz 1 tabloları `ExcludeFromMigrations`, backend tabloları `forecasts`, `daily_accuracy`, `job_runs` migration ile)
+- [x] EPİAŞ, Open-Meteo ve ML servisi client'ları (interface + implementasyon, standard resilience handler)
+- [x] Hangfire günlük job'ı (bölüm 4'teki akış, her gün 14:00 TR, 3 retry, `job_runs` kaydı)
+- [x] Geçmiş verinin veritabanına ilk yüklemesi: tüketim/hava/tatil `python -m src.data.load_all`; geçmiş tahminler `POST /api/jobs/backfill` (source = `backfill`, gerçekleşen sıcaklıkla)
+- [x] API endpoint'leri ve xUnit testleri (14 test)
 
 ### Faz 5 — Power BI dashboard
-- [ ] Power BI Desktop'ı PostgreSQL'e bağla (Import modu)
-- [ ] Bölüm 8'deki 4 sayfa
-- [ ] `.pbix`, ekran görüntüleri ve GIF'i `powerbi/` klasörüne koy
+- [x] Veri tarafı: `sql/08_powerbi_views.sql` (sayfa başına bir view) ve kurulum rehberi `powerbi/README.md`
+- [ ] Power BI Desktop'ı PostgreSQL'e bağla (Import modu) — Hülya
+- [ ] Bölüm 8'deki 4 sayfa — Hülya (rehberdeki görsel listesi)
+- [ ] `.pbix`, ekran görüntüleri ve GIF'i `powerbi/` klasörüne koy — Hülya
 
 ### Faz 6 — Vitrin
-- [ ] `docker compose up` ile tüm sistemin tek komutla çalışması
-- [ ] GitHub Actions: build ve test
-- [ ] README (bölüm 10)
-- [ ] Demo GIF'i
+- [x] `docker compose up` ile tüm sistemin tek komutla çalışması (postgres + ml-service + api)
+- [x] GitHub Actions: build ve test (`.github/workflows/ci.yml`)
+- [x] README (bölüm 10) — Power BI ekran görüntüleri eklenince README'deki yorum satırları açılacak
+- [ ] Demo GIF'i — Hülya (Power BI ekranından)
 
 ---
 

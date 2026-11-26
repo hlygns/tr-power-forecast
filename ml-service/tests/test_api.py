@@ -26,11 +26,12 @@ def models_dir(tmp_path_factory):
     rng = np.random.default_rng(0)
     X = pd.DataFrame(rng.random((500, len(FEATURE_COLUMNS))), columns=FEATURE_COLUMNS)
     y = 30000 + 10000 * X["lag_168h"]
-    model = lgb.LGBMRegressor(n_estimators=20, verbose=-1).fit(X, y)
+    # native LightGBM API: the service image does not install scikit-learn
+    booster = lgb.train({"objective": "regression", "verbose": -1}, lgb.Dataset(X, y), num_boost_round=20)
 
     version_dir = root / "v-test"
     version_dir.mkdir()
-    model.booster_.save_model(version_dir / "model.txt")
+    booster.save_model(version_dir / "model.txt")
     (version_dir / "metadata.json").write_text(json.dumps({
         "model_version": "v-test", "trained_at_utc": "2026-01-01T00:00:00+00:00",
         "feature_columns": FEATURE_COLUMNS, "best_iteration": 20, "data": {},

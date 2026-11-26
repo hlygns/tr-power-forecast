@@ -1,3 +1,9 @@
+# Whole system:  docker compose up -d --build
+#   postgres    -> database (tables/views created automatically on first start)
+#   ml-service  -> FastAPI model service      http://localhost:8000/docs
+#   api         -> .NET API + Hangfire job    http://localhost:8080
+# Credentials come from .env (copy .env.example). See README "Nasıl çalıştırılır".
+
 services:
   postgres:
     image: postgres:17
@@ -12,11 +18,46 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # run only on an EMPTY database (first start): tables, then views
+      - ./sql/01_create_tables.sql:/docker-entrypoint-initdb.d/01_create_tables.sql:ro
+      - ./sql/02_create_views.sql:/docker-entrypoint-initdb.d/02_create_views.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
       retries: 10
+
+  ml-service:
+    build: ./ml-service
+    container_name: powerforecast-ml
+    restart: unless-stopped
+    environment:
+      MODELS_DIR: /app/models
+    volumes:
+      - ./ml-service/models:/app/models:ro   # trained with: python -m training.train
+    ports:
+      - "8000:8000"
+
+  api:
+    build: ./api
+    container_name: powerforecast-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ml-service:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      EPIAS_USERNAME: ${EPIAS_USERNAME}
+      EPIAS_PASSWORD: ${EPIAS_PASSWORD}
+      ML_SERVICE_URL: http://ml-service:8000
+    ports:
+      - "8080:8080"
 
 volumes:
   pgdata:
