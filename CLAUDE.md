@@ -154,8 +154,10 @@ tr-power-forecast/
 - Ayrıca: bayram günlerinde ve normal günlerde hata ayrı ayrı raporlanacak.
 
 ### 6.6 FastAPI endpoint'leri
-- `POST /predict` → girdi: tarih + saatlik sıcaklık tahmini + gerekli lag değerleri; çıktı: 24 saatlik tahmin + model versiyonu
-- `GET /health`
+- `POST /predict` → girdi: `target_date` (yerel tarih), `temperature_c` (24 saatlik nüfus ağırlıklı sıcaklık tahmini), `history_mwh` (hedef günden 8 gün önce 00:00 ile 2 gün önce 23:00 arası 168 saatlik gerçekleşen tüketim); çıktı: 24 saatlik tahmin (UTC zaman damgalı) + model versiyonu
+  - Feature'lar eğitimdeki `build_features` ile hesaplanır (train/serve skew yok). Tatiller `holidays` kütüphanesinden servis içinde üretilir.
+  - Nüfus ağırlıklı sıcaklığı çağıran taraf (.NET) hesaplar; ağırlıklar `cities` tablosunda.
+- `GET /health` → model yüklüyse 200, değilse 503
 - `GET /model-info` → model versiyonu, eğitim tarihi, test metrikleri
 
 ---
@@ -222,12 +224,12 @@ tr-power-forecast/
 - [x] Feature engineering
 - [x] LightGBM eğitimi ve baseline'larla karşılaştırma tablosu
 - [x] Feature importance grafiği
-- [ ] `training/train.py` ile versiyonlu model kaydı
+- [x] `training/train.py` ile versiyonlu model kaydı
 
 ### Faz 3 — ML servisi
-- [ ] FastAPI: `/predict`, `/health`, `/model-info`
-- [ ] pytest testleri
-- [ ] Dockerfile
+- [x] FastAPI: `/predict`, `/health`, `/model-info`
+- [x] pytest testleri
+- [x] Dockerfile
 
 ### Faz 4 — .NET backend
 - [ ] Clean Architecture iskeleti, EF Core ve PostgreSQL, migration'lar

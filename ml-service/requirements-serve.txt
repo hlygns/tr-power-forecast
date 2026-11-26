@@ -1,0 +1,8 @@
+# Minimal dependencies for the FastAPI service (used by the Dockerfile).
+# Training, notebooks and database libraries are NOT needed to serve predictions.
+pandas==3.1.1
+numpy==2.5.5
+holidays==0.109
+lightgbm==4.7.0
+fastapi==0.165.0
+uvicorn==0.54.0
