@@ -129,15 +129,18 @@ tr-power-forecast/
 
 ### 6.2 ⚠️ Veri sızıntısı (data leakage) kuralları — ÇOK ÖNEMLİ
 - Train/test ayrımı **zamana göre** yapılır, asla rastgele karıştırılmaz (shuffle yok).
-  - Örnek: 2022–2024 train, 2025'in ilk yarısı validation, sonrası test.
+  - Kullanılan bölme (`src/models/splits.py`): 2019–2024 train, 2025'in ilk yarısı validation, Temmuz 2025 sonrası test.
+  - Son model, ayarlar validation ile seçildikten sonra train + validation ile yeniden eğitilir; test setine sadece bir kez bakılır.
+  - 2019–2021 verisi soğuk günlerdeki düşük tahmini azaltmak için eklendi. COVID dönemi için özel işlem yapılmadı (validation'da fark gürültü düzeyindeydi). Bkz. `04_lightgbm.ipynb` B.4–B.5.
 - Lag feature'lar tahmin anında gerçekten bilinen değerlerden oluşmalı. Yarının saat 15'i için "1 saat önceki tüketim" bilinemez. **Güvenli lag'ler: 48 saat ve 168 saat (1 hafta) öncesi.**
 - Sıcaklık feature'ı: Eğitimde gerçekleşen sıcaklık, canlı tahminde hava tahmini kullanılır. Bu fark README'de dürüstçe not edilecek.
 
 ### 6.3 Feature'lar
 - Takvim: saat, haftanın günü, ay, hafta sonu mu, yılın günü
-- Tatil: resmî tatil mi, bayram mı, arife mi, bayram köprüsü mü
-- Hava: nüfus ağırlıklı sıcaklık, ısıtma ve soğutma etkisi (örneğin 18°C altı ve 24°C üstü sapma)
-- Lag: 48 ve 168 saat önceki tüketim, son 7 günün aynı saat ortalaması
+- Tatil: resmî tatil mi, bayram mı, arife mi; köprü etkisi için bayrama kalan gün ve bayramdan geçen gün (10'da sınırlı)
+- Hava: nüfus ağırlıklı sıcaklık, ısıtma ve soğutma etkisi (18°C altı ve 24°C üstü sapma), günlük ortalama sıcaklık
+- Lag: 48 ve 168 saat önceki tüketim, bilinen son 7 günün aynı saat ortalaması (2–8 gün önce), lag değeri bayrama denk geliyor mu
+- Kod: `ml-service/src/features/build_features.py` (eğitim ve canlı tahmin aynı kodu kullanır), sızıntı testleri `ml-service/tests/test_features.py`
 
 ### 6.4 Model sırası (karşılaştırmalı ilerlenecek)
 1. **Naive baseline:** dünün aynı saati
@@ -215,9 +218,9 @@ tr-power-forecast/
 - [x] Her bulguyu rakamla, tek cümleyle `findings.md` dosyasına yaz
 
 ### Faz 2 — Model (notebook → script)
-- [ ] Naive ve seasonal naive baseline, metrikler
-- [ ] Feature engineering
-- [ ] LightGBM eğitimi ve baseline'larla karşılaştırma tablosu
+- [x] Naive ve seasonal naive baseline, metrikler
+- [x] Feature engineering
+- [x] LightGBM eğitimi ve baseline'larla karşılaştırma tablosu
 - [ ] Feature importance grafiği
 - [ ] `training/train.py` ile versiyonlu model kaydı
 
