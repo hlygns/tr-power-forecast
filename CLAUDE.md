@@ -221,7 +221,7 @@ tr-power-forecast/
 - [x] Naive ve seasonal naive baseline, metrikler
 - [x] Feature engineering
 - [x] LightGBM eğitimi ve baseline'larla karşılaştırma tablosu
-- [ ] Feature importance grafiği
+- [x] Feature importance grafiği
 - [ ] `training/train.py` ile versiyonlu model kaydı
 
 ### Faz 3 — ML servisi

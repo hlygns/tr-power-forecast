@@ -1,11 +1,12 @@
 # Keşif Analizi Bulguları
 
-> Veri: EPİAŞ gerçek zamanlı tüketim, 1 Ocak 2022 – 24 Kasım 2026, 42.936 saat.
+> Analiz dönemi: EPİAŞ gerçek zamanlı tüketim, 1 Ocak 2022 – 24 Kasım 2026, 42.936 saat.
+> Veritabanında 2019'dan itibaren veri var (model için). 2020–2021 COVID nedeniyle bozuk olduğu için keşif analizleri 2022 sonrasına bakıyor (`v_hourly_analysis`, `v_daily_analysis`).
 > Sıcaklık: Open-Meteo, 5 şehrin nüfus ağırlıklı ortalaması (TÜİK ADNKS 2025).
 > Bütün sorgular `sql/` klasöründe, grafikler `ml-service/notebooks/02_kesif_analizi.ipynb` içinde.
 
 ## Veri kalitesi
-- **Eksik saat yok:** Beklenen 42.936 saatin hepsi mevcut, sıfır veya negatif değer yok, sıcaklıkta boş değer yok.
+- **Eksik saat yok:** 2019'dan bugüne beklenen 69.240 saatin hepsi mevcut, sıfır veya negatif değer yok, sıcaklıkta boş değer yok.
 - **Aykırı değerler veri hatası değil, bayram:** Olağandışı saatlerin oranı (benzer normal günlerden %25'ten fazla sapma) dini bayramlarda **%67**, normal iş günlerinde **%0,02**.
 - **Bayram köprüsü etkisi:** Tatil listesinde olmayan 18 olağandışı günün **16'sı bir bayramın ±5 gün yakınında**, en büyük düşüş **-%25** (Ramazan Bayramı 2024'ten sonraki Cumartesi).
 

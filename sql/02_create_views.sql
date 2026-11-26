@@ -80,3 +80,17 @@ SELECT
 FROM v_hourly
 GROUP BY date_tr
 HAVING COUNT(*) = 24;
+
+
+-- ---------------------------------------------------------------------
+-- Analysis period for the exploratory analysis (sql/03-07, Power BI).
+-- The database holds data from 2019 (the model needs the extra winters),
+-- but 2020-2021 were distorted by COVID lockdowns. Exploratory findings
+-- describe "normal" behaviour, so they use 2022 onwards only.
+-- Change the date here once and every analysis follows.
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE VIEW v_hourly_analysis AS
+SELECT * FROM v_hourly WHERE date_tr >= DATE '2022-01-01';
+
+CREATE OR REPLACE VIEW v_daily_analysis AS
+SELECT * FROM v_daily WHERE date_tr >= DATE '2022-01-01';

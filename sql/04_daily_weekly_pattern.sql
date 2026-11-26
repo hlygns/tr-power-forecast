@@ -11,7 +11,7 @@ SELECT
     ROUND(AVG(consumption_mwh) FILTER (WHERE day_type = 'workday'), 0)             AS workday_mwh,
     ROUND(AVG(consumption_mwh) FILTER (WHERE day_type = 'weekend' AND iso_dow = 6), 0) AS saturday_mwh,
     ROUND(AVG(consumption_mwh) FILTER (WHERE day_type = 'weekend' AND iso_dow = 7), 0) AS sunday_mwh
-FROM v_hourly
+FROM v_hourly_analysis
 GROUP BY hour
 ORDER BY hour;
 
@@ -20,7 +20,7 @@ ORDER BY hour;
 -- Average daily consumption per weekday, and its difference to the workday average.
 WITH per_dow AS (
     SELECT iso_dow, AVG(consumption_gwh) AS avg_gwh, COUNT(*) AS days
-    FROM v_daily
+    FROM v_daily_analysis
     WHERE day_type IN ('workday', 'weekend')
     GROUP BY iso_dow
 )
@@ -42,7 +42,7 @@ SELECT
     iso_dow,
     hour,
     ROUND(AVG(consumption_mwh), 0) AS avg_mwh
-FROM v_hourly
+FROM v_hourly_analysis
 WHERE day_type IN ('workday', 'weekend')
 GROUP BY iso_dow, hour
 ORDER BY iso_dow, hour;

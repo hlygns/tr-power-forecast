@@ -9,7 +9,7 @@
 -- name: holiday_vs_baseline
 WITH holiday_days AS (
     SELECT date_tr, iso_dow, day_type, holiday_name, consumption_gwh
-    FROM v_daily
+    FROM v_daily_analysis
     WHERE day_type IN ('religious_holiday', 'official_holiday', 'eve')
 ),
 baseline AS (
@@ -17,7 +17,7 @@ baseline AS (
         h.date_tr,
         AVG(n.consumption_gwh) AS baseline_gwh
     FROM holiday_days h
-    JOIN v_daily n
+    JOIN v_daily_analysis n
       ON n.iso_dow = h.iso_dow
      AND n.date_tr BETWEEN h.date_tr - 21 AND h.date_tr + 21
      AND n.day_type IN ('workday', 'weekend')          -- only normal days
@@ -40,7 +40,7 @@ ORDER BY h.date_tr;
 -- comparison is "lost workday" vs normal workday).
 WITH holiday_days AS (
     SELECT date_tr, iso_dow, day_type, consumption_gwh
-    FROM v_daily
+    FROM v_daily_analysis
     WHERE day_type IN ('religious_holiday', 'official_holiday', 'eve')
       AND iso_dow <= 5
 ),
@@ -49,7 +49,7 @@ compared AS (
         h.day_type,
         h.consumption_gwh / AVG(n.consumption_gwh) - 1 AS diff
     FROM holiday_days h
-    JOIN v_daily n
+    JOIN v_daily_analysis n
       ON n.iso_dow = h.iso_dow
      AND n.date_tr BETWEEN h.date_tr - 21 AND h.date_tr + 21
      AND n.day_type = 'workday'
@@ -71,7 +71,7 @@ WITH r AS (
     SELECT
         date_tr, year, holiday_name, iso_dow, consumption_gwh,
         CASE WHEN holiday_name LIKE 'Ramazan%' THEN 'Ramazan Bayramı' ELSE 'Kurban Bayramı' END AS bayram
-    FROM v_daily
+    FROM v_daily_analysis
     WHERE day_type = 'religious_holiday'
 ),
 compared AS (
@@ -79,7 +79,7 @@ compared AS (
         r.year, r.bayram, r.date_tr,
         r.consumption_gwh / AVG(n.consumption_gwh) - 1 AS diff
     FROM r
-    JOIN v_daily n
+    JOIN v_daily_analysis n
       ON n.iso_dow = r.iso_dow
      AND n.date_tr BETWEEN r.date_tr - 21 AND r.date_tr + 21
      AND n.day_type IN ('workday', 'weekend')

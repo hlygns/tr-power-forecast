@@ -37,8 +37,8 @@ FROM hourly_consumption;
 -- Then: on which day types do unusual hours happen?
 WITH ref AS (
     SELECT h.ts_utc, AVG(n.consumption_mwh) AS ref_mwh
-    FROM v_hourly h
-    JOIN v_hourly n
+    FROM v_hourly_analysis h
+    JOIN v_hourly_analysis n
       ON n.hour = h.hour
      AND n.iso_dow = h.iso_dow
      AND n.date_tr BETWEEN h.date_tr - 21 AND h.date_tr + 21
@@ -51,7 +51,7 @@ SELECT
     COUNT(*)                                                               AS hours,
     COUNT(*) FILTER (WHERE ABS(h.consumption_mwh / r.ref_mwh - 1) > 0.25)  AS unusual_hours,
     ROUND(100.0 * COUNT(*) FILTER (WHERE ABS(h.consumption_mwh / r.ref_mwh - 1) > 0.25) / COUNT(*), 2) AS unusual_pct
-FROM v_hourly h
+FROM v_hourly_analysis h
 JOIN ref r USING (ts_utc)
 GROUP BY h.day_type
 ORDER BY unusual_pct DESC;
@@ -63,8 +63,8 @@ ORDER BY unusual_pct DESC;
 -- Candidates: days next to a bayram ("köprü" / extended leave) or data problems.
 WITH ref AS (
     SELECT d.date_tr, AVG(n.consumption_gwh) AS ref_gwh
-    FROM v_daily d
-    JOIN v_daily n
+    FROM v_daily_analysis d
+    JOIN v_daily_analysis n
       ON n.iso_dow = d.iso_dow
      AND n.date_tr BETWEEN d.date_tr - 21 AND d.date_tr + 21
      AND n.date_tr <> d.date_tr
@@ -84,7 +84,7 @@ SELECT
         AND h.holiday_date BETWEEN d.date_tr - 5 AND d.date_tr + 5
       ORDER BY ABS(h.holiday_date - d.date_tr)
       LIMIT 1)                                                 AS nearest_bayram
-FROM v_daily d
+FROM v_daily_analysis d
 JOIN ref r USING (date_tr)
 WHERE d.day_type IN ('workday', 'weekend')
   AND ABS(d.consumption_gwh / r.ref_gwh - 1) > 0.10
